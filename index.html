@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creaweeding — Prototipo Multi-Pagina UI/UX</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Montserrat, Pinyon Script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              avorio: '#F8F3EF',
+              marrone: '#453735',
+              rosa: '#B2827F',
+              rosaDark: '#9A6B68',
+              cipria: '#EBD9D5',
+              beige: '#DFD3C8',
+              muted: '#7A6B68',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif'],
+            script: ['"Pinyon Script"', 'cursive'],
+          },
+          maxWidth: {
+            container: '1200px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #F8F3EF;
+      color: #453735;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Cornice ad arco editoriale */
+    .editorial-arch {
+      border-radius: 280px 280px 4px 4px;
+    }
+
+    /* Bottoni Design System */
+    .btn-primary {
+      background-color: #B2827F;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 16px 32px;
+      border-radius: 4px;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background-color: #9A6B68;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: #453735;
+      border: 1px solid #453735;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 15px 31px;
+      border-radius: 4px;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: #453735;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    /* Input Design System */
+    .cw-input {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #DFD3C8;
+      border-radius: 4px;
+      padding: 13px 16px;
+      font-size: 14px;
+      color: #453735;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cw-input::placeholder {
+      color: #7A6B68;
+    }
+    .cw-input:focus {
+      outline: none;
+      border-color: #B2827F;
+      box-shadow: 0 0 0 3px rgba(178, 130, 127, 0.15);
+    }
+
+    /* Transizione pagine */
+    .page-view {
+      animation: fadeSlide 0.28s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar discreta per barra rotte */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-brand-avorio text-brand-marrone antialiased selection:bg-brand-cipria selection:text-brand-marrone flex flex-col min-h-screen">
+
+  <!-- =========================================================
+       1. BARRA DI CONTROLLO PROTOTIPO (8 ROTTE SEPARATE)
+       ========================================================= -->
+  <div class="sticky top-0 z-50 bg-[#2C2423] text-white/90 border-b border-white/10 px-4 py-2 shadow-md">
+    <div class="max-w-container mx-auto flex items-center justify-between gap-3">
+      <div class="hidden xl:flex items-center gap-2 text-xs shrink-0">
+        <span class="inline-block w-2 h-2 rounded-full bg-brand-rosa"></span>
+        <span class="font-medium tracking-wider text-white">ROTTE SITO</span>
+      </div>
+
+      <!-- Selettore tutte le 8 pagine -->
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <button onclick="navigate('home')" data-route="home" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition bg-brand-rosa text-white">
+          01 · Home (/)
+        </button>
+        <button onclick="navigate('chi-siamo')" data-route="chi-siamo" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white">
+          02 · Chi siamo (/chi-siamo)
+        </button>
+        <button onclick="navigate('servizi')" data-route="servizi" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white">
+          03 · Servizi (/servizi)
+        </button>
+        <button onclick="navigate('portfolio')" data-route="portfolio" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white">
+          04 · Portfolio (/portfolio)
+        </button>
+        <button onclick="navigate('blog')" data-route="blog" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white">
+          05 · Blog (/blog)
+        </button>
+        <button onclick="navigate('contatti')" data-route="contatti" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white">
+          06 · Contatti (/contatti)
+        </button>
+        <button onclick="navigate('prenota')" data-route="prenota" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white">
+          07 · Prenota (/prenota)
+        </button>
+        <button onclick="navigate('admin')" data-route="admin" class="proto-tab shrink-0 px-2.5 py-1 rounded text-[11px] font-medium transition text-white/75 hover:text-white border border-white/15 ml-1">
+          08 · Admin (/admin)
+        </button>
+      </div>
+
+      <button onclick="toggleGridOverlay()" class="hidden lg:inline-flex shrink-0 items-center gap-1.5 text-[11px] px-2.5 py-1 rounded border border-white/15 text-white/75 hover:text-white transition">
+        Griglia 12 Col
+      </button>
+    </div>
+  </div>
+
+  <!-- Overlay Griglia 12 Colonne -->
+  <div id="grid-overlay" class="fixed inset-0 pointer-events-none z-40 hidden">
+    <div class="max-w-container mx-auto h-full px-6 grid grid-cols-12 gap-6">
+      <div class="bg-brand-rosa/10 h-full"></div><div class="bg-brand-rosa/10 h-full"></div>
+      <div class="bg-brand-rosa/10 h-full"></div><div class="bg-brand-rosa/10 h-full"></div>
+      <div class="bg-brand-rosa/10 h-full"></div><div class="bg-brand-rosa/10 h-full"></div>
+      <div class="bg-brand-rosa/10 h-full"></div><div class="bg-brand-rosa/10 h-full"></div>
+      <div class="bg-brand-rosa/10 h-full"></div><div class="bg-brand-rosa/10 h-full"></div>
+      <div class="bg-brand-rosa/10 h-full"></div><div class="bg-brand-rosa/10 h-full"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. NAVBAR INTERNA DEL SITO (Su tutte le pagine pubbliche)
+       ========================================================= -->
+  <header id="site-navbar" class="w-full bg-brand-avorio">
+    <div class="max-w-container mx-auto px-6 h-24 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" onclick="navigate('home'); return false;" class="font-serif text-[26px] font-semibold tracking-[0.06em] text-brand-marrone">
+        CREAWEEDING
+      </a>
+
+      <!-- Link Navigazione -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm text-brand-marrone">
+        <a href="#" onclick="navigate('home'); return false;" data-nav="home" class="site-nav-link hover:text-brand-rosa transition pb-0.5">Home</a>
+        <a href="#" onclick="navigate('chi-siamo'); return false;" data-nav="chi-siamo" class="site-nav-link hover:text-brand-rosa transition pb-0.5">Chi siamo</a>
+        <a href="#" onclick="navigate('servizi'); return false;" data-nav="servizi" class="site-nav-link hover:text-brand-rosa transition pb-0.5">Servizi</a>
+        <a href="#" onclick="navigate('portfolio'); return false;" data-nav="portfolio" class="site-nav-link hover:text-brand-rosa transition pb-0.5">Portfolio</a>
+        <a href="#" onclick="navigate('blog'); return false;" data-nav="blog" class="site-nav-link hover:text-brand-rosa transition pb-0.5">Blog</a>
+        <a href="#" onclick="navigate('contatti'); return false;" data-nav="contatti" class="site-nav-link hover:text-brand-rosa transition pb-0.5">Contatti</a>
+      </nav>
+
+      <!-- Bottone Primario + Menu Mobile -->
+      <div class="flex items-center gap-3">
+        <button onclick="navigate('prenota')" class="btn-primary !px-5 !py-3.5">
+          Prenota Appuntamento
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded border border-brand-beige text-brand-marrone" aria-label="Apri menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dropdown Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-y border-brand-beige px-6 py-4 space-y-3 text-sm">
+      <a href="#" onclick="navigate('home'); toggleMobileMenu(); return false;" class="block py-1.5 text-brand-marrone">Home</a>
+      <a href="#" onclick="navigate('chi-siamo'); toggleMobileMenu(); return false;" class="block py-1.5 text-brand-marrone">Chi siamo</a>
+      <a href="#" onclick="navigate('servizi'); toggleMobileMenu(); return false;" class="block py-1.5 text-brand-marrone">Servizi</a>
+      <a href="#" onclick="navigate('portfolio'); toggleMobileMenu(); return false;" class="block py-1.5 text-brand-marrone">Portfolio</a>
+      <a href="#" onclick="navigate('blog'); toggleMobileMenu(); return false;" class="block py-1.5 text-brand-marrone">Blog</a>
+      <a href="#" onclick="navigate('contatti'); toggleMobileMenu(); return false;" class="block py-1.5 text-brand-marrone">Contatti</a>
+    </div>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE DELLE PAGINE -->
+  <main class="flex-1">
+
+    <!-- =========================================================
+         PAGINA 01: HOME (/)
+         ========================================================= -->
+    <div id="page-home" class="page-view">
+      <!-- Hero 6 + 6 colonne -->
+      <section class="pt-6 pb-20 lg:pt-10 lg:pb-28">
+        <div class="max-w-container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <p class="font-script text-4xl sm:text-[42px] text-brand-rosa leading-tight">
+              Il vostro giorno, senza pensieri
+            </p>
+            <h1 class="font-serif text-4xl sm:text-[56px] font-semibold leading-[1.12] text-brand-marrone">
+              Matrimoni su misura, curati in ogni dettaglio
+            </h1>
+            <p class="text-base text-brand-muted leading-[1.7] max-w-[500px]">
+              Dalla scelta della location alla regia completa dell'evento: progettiamo matrimoni autentici, intimi ed emozionanti che raccontano davvero la vostra storia.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-4">
+              <button onclick="navigate('prenota')" class="btn-primary">
+                Prenota Appuntamento
+              </button>
+              <button onclick="navigate('servizi')" class="btn-secondary">
+                Scopri i servizi
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex justify-center lg:justify-end">
+            <div class="relative w-full max-w-[500px]">
+              <div class="hidden sm:block absolute -bottom-4 -left-4 w-full h-full editorial-arch border border-brand-rosa/40 pointer-events-none"></div>
+              <div class="relative overflow-hidden editorial-arch bg-brand-beige aspect-[4/5] shadow-sm">
+                <img
+                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80"
+                  onerror="this.src='https://placehold.co/800x1000/DFD3C8/453735?text=Creaweeding+Atelier'"
+                  alt="Matrimonio editoriale Creaweeding"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anteprima Chi Siamo -->
+      <section class="py-20 bg-white border-y border-brand-beige/60">
+        <div class="max-w-container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative">
+              <img
+                src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80"
+                onerror="this.src='https://placehold.co/700x850/EBD9D5/453735?text=Chi+Siamo'"
+                alt="Allestimento floreale Creaweeding"
+                class="w-full aspect-[4/5] object-cover rounded"
+              />
+              <div class="bg-brand-cipria p-6 rounded mt-4 lg:mt-0 lg:absolute lg:-bottom-6 lg:-right-6 lg:max-w-[290px]">
+                <p class="font-script text-3xl text-brand-marrone leading-none mb-1">Metodo sartoriale</p>
+                <p class="text-xs text-brand-marrone/90 leading-relaxed">
+                  "Partiamo sempre dalla vostra storia, mai da un pacchetto preconfezionato."
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 lg:col-start-7 space-y-5">
+            <span class="text-xs uppercase tracking-[0.16em] text-brand-rosa font-medium">Chi siamo · @creawedding__</span>
+            <h2 class="font-serif text-3xl sm:text-[40px] font-semibold leading-[1.2] text-brand-marrone">
+              Una guida calma, creativa e presente accanto a voi
+            </h2>
+            <p class="text-base text-brand-muted leading-[1.7]">
+              Organizzare un matrimonio coinvolge decine di fornitori e scelte delicate. Il nostro lavoro è trasformare ogni passaggio in un percorso sereno, curando estetica, budget e tempistiche.
+            </p>
+            <div class="pt-2">
+              <button onclick="navigate('chi-siamo')" class="btn-secondary">
+                Scopri la nostra storia
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anteprima 3 Servizi -->
+      <section class="py-24 bg-brand-avorio">
+        <div class="max-w-container mx-auto px-6">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <p class="font-script text-4xl text-brand-rosa">Percorsi su misura</p>
+            <h2 class="font-serif text-3xl sm:text-[40px] font-semibold text-brand-marrone">I Nostri Servizi</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white border border-brand-beige rounded p-8 flex flex-col justify-between">
+              <div>
+                <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">01 · Completo</span>
+                <h3 class="font-serif text-[28px] font-semibold text-brand-marrone mt-2 mb-3">Full Wedding Planning</h3>
+                <p class="text-sm text-brand-muted leading-relaxed mb-6">
+                  Dalla prima idea alla regia dell'evento: location, fornitori, budget e wedding design seguiti passo dopo passo.
+                </p>
+              </div>
+              <button onclick="navigate('servizi')" class="btn-secondary w-full">Approfondisci</button>
+            </div>
+
+            <div class="bg-white border-2 border-brand-rosa rounded p-8 flex flex-col justify-between relative">
+              <span class="absolute -top-3 right-6 bg-brand-cipria text-brand-marrone text-[11px] font-medium uppercase tracking-wider px-3 py-1 rounded">Più richiesto</span>
+              <div>
+                <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">02 · Stile & Armonia</span>
+                <h3 class="font-serif text-[28px] font-semibold text-brand-marrone mt-2 mb-3">Partial Planning & Design</h3>
+                <p class="text-sm text-brand-muted leading-relaxed mb-6">
+                  Per chi ha già scelto la location e desidera definire l'identità visiva, completare i fornitori e coordinare la giornata.
+                </p>
+              </div>
+              <button onclick="navigate('servizi')" class="btn-primary w-full">Approfondisci</button>
+            </div>
+
+            <div class="bg-white border border-brand-beige rounded p-8 flex flex-col justify-between">
+              <div>
+                <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">03 · Regia Evento</span>
+                <h3 class="font-serif text-[28px] font-semibold text-brand-marrone mt-2 mb-3">Wedding Day Coordination</h3>
+                <p class="text-sm text-brand-muted leading-relaxed mb-6">
+                  Avete organizzato tutto voi ma nel giorno del sì volete godervi ogni momento lasciando a noi scaletta e fornitori.
+                </p>
+              </div>
+              <button onclick="navigate('servizi')" class="btn-secondary w-full">Approfondisci</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anteprima Portfolio -->
+      <section class="py-24 bg-white border-t border-brand-beige/60">
+        <div class="max-w-container mx-auto px-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+            <div>
+              <p class="font-script text-4xl text-brand-rosa">Storie d'amore</p>
+              <h2 class="font-serif text-3xl sm:text-[40px] font-semibold text-brand-marrone">Matrimoni Realizzati</h2>
+            </div>
+            <button onclick="navigate('portfolio')" class="btn-secondary">Vedi tutto il portfolio</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <article onclick="openWeddingDetail(0)" class="group cursor-pointer">
+              <div class="overflow-hidden rounded bg-brand-beige aspect-[3/4] mb-4">
+                <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x800/DFD3C8/453735?text=Giulia+%26+Marco'" alt="Giulia & Marco" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              </div>
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa">Lago di Como · Villa Storica</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mt-1">Giulia & Marco</h3>
+            </article>
+
+            <article onclick="openWeddingDetail(1)" class="group cursor-pointer">
+              <div class="overflow-hidden rounded bg-brand-beige aspect-[3/4] mb-4">
+                <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x800/EBD9D5/453735?text=Elena+%26+Luca'" alt="Elena & Luca" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              </div>
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa">Franciacorta · Tenuta</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mt-1">Elena & Luca</h3>
+            </article>
+
+            <article onclick="openWeddingDetail(2)" class="group cursor-pointer">
+              <div class="overflow-hidden rounded bg-brand-beige aspect-[3/4] mb-4">
+                <img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x800/DFD3C8/453735?text=Chiara+%26+Davide'" alt="Chiara & Davide" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              </div>
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa">Val d'Orcia · Campagna</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mt-1">Chiara & Davide</h3>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA Finale -->
+      <section class="py-20 bg-brand-cipria/60 border-t border-brand-beige">
+        <div class="max-w-3xl mx-auto px-6 text-center space-y-6">
+          <p class="font-script text-4xl sm:text-5xl text-brand-marrone">Iniziamo da una chiacchierata</p>
+          <h2 class="font-serif text-3xl sm:text-[42px] font-semibold text-brand-marrone leading-tight">
+            Raccontateci il matrimonio che state immaginando
+          </h2>
+          <p class="text-base text-brand-marrone/80 max-w-xl mx-auto">
+            Prenotate una prima consulenza conoscitiva gratuita di 30 minuti, in studio o in videochiamata, senza impegno.
+          </p>
+          <div class="pt-2">
+            <button onclick="navigate('prenota')" class="btn-primary">Prenota il vostro appuntamento</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 02: CHI SIAMO (/chi-siamo)
+         ========================================================= -->
+    <div id="page-chi-siamo" class="page-view hidden">
+      <!-- Header Pagina -->
+      <section class="pt-10 pb-16">
+        <div class="max-w-container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <p class="font-script text-4xl text-brand-rosa">Dietro Creaweeding</p>
+            <h1 class="font-serif text-4xl sm:text-[52px] font-semibold leading-[1.15] text-brand-marrone">
+              Due sguardi complementari uniti dalla passione per l'armonia
+            </h1>
+            <p class="text-base text-brand-muted leading-[1.7]">
+              Creaweeding nasce dal desiderio di accompagnare le coppie con uno stile autentico, lontano dagli schemi rigidi e dalle mode passeggere. Crediamo nella bellezza dei gesti spontanei, delle tavole conviviali e di un'organizzazione impeccabile che resta discreta dietro le quinte.
+            </p>
+            <p class="text-base text-brand-muted leading-[1.7]">
+              Uniamo sensibilità estetica e metodo progettuale: mentre immaginiamo insieme a voi palette, luci e scenografie floreali, costruiamo un cronoprogramma solido e un controllo puntuale del budget.
+            </p>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="grid grid-cols-2 gap-4">
+              <img
+                src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x800/DFD3C8/453735?text=Atelier+Creaweeding'"
+                alt="Team Creaweeding al lavoro"
+                class="w-full aspect-[3/4] object-cover rounded mt-8"
+              />
+              <img
+                src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x800/EBD9D5/453735?text=Dettagli+Evento'"
+                alt="Dettagli tavolo sposi"
+                class="w-full aspect-[3/4] object-cover rounded"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- I Nostri 3 Pilastri -->
+      <section class="py-20 bg-white border-y border-brand-beige/60">
+        <div class="max-w-container mx-auto px-6">
+          <div class="text-center max-w-2xl mx-auto mb-14 space-y-2">
+            <span class="text-xs uppercase tracking-[0.16em] text-brand-rosa font-medium">Il nostro metodo</span>
+            <h2 class="font-serif text-3xl sm:text-[40px] font-semibold text-brand-marrone">I Nostri 3 Pilastri</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-brand-avorio/60 border border-brand-beige rounded p-8 space-y-3">
+              <span class="font-serif text-4xl text-brand-rosa font-semibold">01</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone">Ascolto Autentico</h3>
+              <p class="text-sm text-brand-muted leading-relaxed">
+                Prima di parlare di fiori o location, ascoltiamo chi siete, come vivete e che atmosfera volete regalare alle persone che amate.
+              </p>
+            </div>
+
+            <div class="bg-brand-avorio/60 border border-brand-beige rounded p-8 space-y-3">
+              <span class="font-serif text-4xl text-brand-rosa font-semibold">02</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone">Estetica Senza Tempo</h3>
+              <p class="text-sm text-brand-muted leading-relaxed">
+                Progettiamo allestimenti coerenti con l'architettura del luogo, scegliendo materiali naturali, luci calde e dettagli sartoriali.
+              </p>
+            </div>
+
+            <div class="bg-brand-avorio/60 border border-brand-beige rounded p-8 space-y-3">
+              <span class="font-serif text-4xl text-brand-rosa font-semibold">03</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone">Regia Invisibile</h3>
+              <p class="text-sm text-brand-muted leading-relaxed">
+                Nel giorno del matrimonio siamo il punto di riferimento silenzioso di tutti i fornitori, così voi potete vivere ogni emozione senza pensieri.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Citazione con Firma Calligrafica -->
+      <section class="py-20 bg-brand-cipria/50">
+        <div class="max-w-3xl mx-auto px-6 text-center space-y-6">
+          <blockquote class="font-serif italic text-2xl sm:text-4xl text-brand-marrone leading-relaxed">
+            “La vera eleganza di un matrimonio si riconosce dalla serenità negli occhi degli sposi.”
+          </blockquote>
+          <p class="font-script text-4xl text-brand-rosa">Con affetto, Creaweeding</p>
+          <div class="pt-4">
+            <button onclick="navigate('prenota')" class="btn-primary">Prenota una call conoscitiva</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 03: SERVIZI (/servizi)
+         ========================================================= -->
+    <div id="page-servizi" class="page-view hidden">
+      <section class="pt-10 pb-14 text-center max-w-3xl mx-auto px-6 space-y-4">
+        <p class="font-script text-4xl text-brand-rosa">Accompagnamento su misura</p>
+        <h1 class="font-serif text-4xl sm:text-[52px] font-semibold leading-[1.15] text-brand-marrone">
+          I Percorsi di Wedding Planning
+        </h1>
+        <p class="text-base text-brand-muted leading-relaxed">
+          Ogni coppia ha esigenze diverse: scegliete il livello di supporto più adatto al vostro punto di partenza, personalizzabile in ogni dettaglio.
+        </p>
+      </section>
+
+      <!-- 3 Percorsi Dettagliati -->
+      <section class="pb-20">
+        <div class="max-w-container mx-auto px-6 space-y-10">
+          <!-- Percorso A -->
+          <div class="bg-white border border-brand-beige rounded p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">Percorso 01 · Dall'idea al giorno del sì</span>
+              <h2 class="font-serif text-3xl sm:text-[36px] font-semibold text-brand-marrone">Full Wedding Planning</h2>
+              <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+                Pensato per le coppie che desiderano affidare l'intero percorso organizzativo e creativo a una guida esperta, ottimizzando tempo, energie e risorse fin dal primo giorno.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm text-brand-marrone">
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Definizione budget plan e calendario</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Scouting location e sopralluoghi</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Selezione e negoziazione fornitori</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Progetto estetico, palette e design</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Gestione logistica ospiti e transfert</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Regia completa con team in location</div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-brand-avorio border border-brand-beige rounded p-6 text-center space-y-4">
+              <p class="font-script text-3xl text-brand-rosa">Ideale se...</p>
+              <p class="text-xs text-brand-muted leading-relaxed">
+                Avete poco tempo per gestire preventivi e sopralluoghi o state organizzando un matrimonio lontano dalla vostra città.
+              </p>
+              <button onclick="navigate('prenota')" class="btn-primary w-full">Richiedi proposta su misura</button>
+            </div>
+          </div>
+
+          <!-- Percorso B -->
+          <div class="bg-white border-2 border-brand-rosa rounded p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative">
+            <span class="absolute -top-3.5 left-8 bg-brand-cipria text-brand-marrone text-xs font-medium uppercase tracking-wider px-3.5 py-1 rounded">Scelta più richiesta</span>
+            <div class="lg:col-span-7 space-y-4">
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">Percorso 02 · Armonia visiva e completamento</span>
+              <h2 class="font-serif text-3xl sm:text-[36px] font-semibold text-brand-marrone">Partial Planning & Design</h2>
+              <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+                Perfetto se avete già bloccato la location o alcuni fornitori principali, ma sentite il bisogno di dare un filo conduttore elegante all'evento e completare ciò che manca.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm text-brand-marrone">
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Revisione contratti già firmati</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Moodboard e progetto scenografico</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Ricerca fornitori mancanti</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Coordinamento allestimenti e luci</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Sopralluogo tecnico pre-evento</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Regia completa del giorno delle nozze</div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-brand-cipria/45 border border-brand-rosa/40 rounded p-6 text-center space-y-4">
+              <p class="font-script text-3xl text-brand-marrone">Ideale se...</p>
+              <p class="text-xs text-brand-marrone/80 leading-relaxed">
+                Avete già scelto dove sposarvi ma volete un progetto estetico curato e la sicurezza di un coordinamento professionale.
+              </p>
+              <button onclick="navigate('prenota')" class="btn-primary w-full">Prenota consulenza</button>
+            </div>
+          </div>
+
+          <!-- Percorso C -->
+          <div class="bg-white border border-brand-beige rounded p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">Percorso 03 · Regia completa dell'evento</span>
+              <h2 class="font-serif text-3xl sm:text-[36px] font-semibold text-brand-marrone">Wedding Day Coordination</h2>
+              <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+                Entriamo in scena circa due mesi prima delle nozze per raccogliere ogni dettaglio del vostro lavoro, allineare i fornitori e dirigere l'intera giornata senza imprevisti.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm text-brand-marrone">
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Briefing operativo con tutti i fornitori</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Stesura timeline minuto per minuto</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Controllo allestimenti e mise en place</div>
+                <div class="flex items-start gap-2"><span class="text-brand-rosa">✦</span> Gestione tempi cerimonia e ricevimento</div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-brand-avorio border border-brand-beige rounded p-6 text-center space-y-4">
+              <p class="font-script text-3xl text-brand-rosa">Ideale se...</p>
+              <p class="text-xs text-brand-muted leading-relaxed">
+                Avete organizzato tutto in autonomia e volete che né voi né i vostri familiari dobbiate pensare all'orologio il giorno del sì.
+              </p>
+              <button onclick="navigate('prenota')" class="btn-secondary w-full">Verifica disponibilità data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Servizi Su Misura -->
+      <section class="py-16 bg-white border-y border-brand-beige/60">
+        <div class="max-w-container mx-auto px-6">
+          <div class="text-center mb-12">
+            <span class="text-xs uppercase tracking-[0.16em] text-brand-rosa font-medium">Moduli integrativi</span>
+            <h2 class="font-serif text-3xl font-semibold text-brand-marrone mt-1">Servizi Su Misura</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 border border-brand-beige rounded bg-brand-avorio/40">
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mb-2">Destination Wedding</h3>
+              <p class="text-sm text-brand-muted">Assistenza completa per coppie italiane ed estere che sognano di sposarsi sul Lago di Como, in Franciacorta o in Toscana.</p>
+            </div>
+            <div class="p-6 border border-brand-beige rounded bg-brand-avorio/40">
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mb-2">Scenografia Floreale</h3>
+              <p class="text-sm text-brand-muted">Studio botanico stagionale, archi cerimonia, tavoli imperiali e design delle luci in collaborazione con i migliori floral designer.</p>
+            </div>
+            <div class="p-6 border border-brand-beige rounded bg-brand-avorio/40">
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mb-2">Wedding Stationery</h3>
+              <p class="text-sm text-brand-muted">Coordinato grafico su carta cotone: partecipazioni, libretti cerimonia, tableau de mariage, menù e segnaposto calligrafici.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Accordion Interattivo -->
+      <section class="py-20">
+        <div class="max-w-3xl mx-auto px-6">
+          <div class="text-center mb-12 space-y-2">
+            <p class="font-script text-4xl text-brand-rosa">Domande frequenti</p>
+            <h2 class="font-serif text-3xl font-semibold text-brand-marrone">Tutto quello che c'è da sapere</h2>
+          </div>
+
+          <div class="space-y-3" id="faq-list">
+            <div class="bg-white border border-brand-beige rounded overflow-hidden">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-serif text-xl font-semibold text-brand-marrone">
+                <span>Quanto tempo prima conviene contattarvi?</span>
+                <span class="faq-icon text-brand-rosa text-2xl leading-none">+</span>
+              </button>
+              <div class="faq-body hidden px-6 pb-5 text-sm text-brand-muted leading-relaxed border-t border-brand-beige/50 pt-3">
+                Per il Full Wedding Planning l'ideale è iniziare tra i 12 e i 18 mesi prima della data desiderata, così da avere massima scelta sulle location. Per il Partial Planning o il Coordinamento del giorno lavoriamo anche con 4–8 mesi di anticipo.
+              </div>
+            </div>
+
+            <div class="bg-white border border-brand-beige rounded overflow-hidden">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-serif text-xl font-semibold text-brand-marrone">
+                <span>Come vengono gestiti i pagamenti dei fornitori?</span>
+                <span class="faq-icon text-brand-rosa text-2xl leading-none">+</span>
+              </button>
+              <div class="faq-body hidden px-6 pb-5 text-sm text-brand-muted leading-relaxed border-t border-brand-beige/50 pt-3">
+                Massima trasparenza: non applichiamo ricarichi nascosti sui fornitori. I contratti e i pagamenti avvengono direttamente tra voi e i singoli professionisti, mentre noi negoziamo le condizioni migliori e monitoriamo ogni scadenza.
+              </div>
+            </div>
+
+            <div class="bg-white border border-brand-beige rounded overflow-hidden">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-serif text-xl font-semibold text-brand-marrone">
+                <span>La prima consulenza conoscitiva ha un costo?</span>
+                <span class="faq-icon text-brand-rosa text-2xl leading-none">+</span>
+              </button>
+              <div class="faq-body hidden px-6 pb-5 text-sm text-brand-muted leading-relaxed border-t border-brand-beige/50 pt-3">
+                No, il primo incontro di 30 minuti (in videochiamata o in studio) è completamente gratuito e senza impegno: serve a conoscerci e costruire una proposta calibrata sul vostro matrimonio.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 04: PORTFOLIO (/portfolio)
+         ========================================================= -->
+    <div id="page-portfolio" class="page-view hidden">
+      <!-- Vista Lista Galleria -->
+      <div id="portfolio-list-view">
+        <section class="pt-10 pb-10 text-center max-w-3xl mx-auto px-6 space-y-4">
+          <p class="font-script text-4xl text-brand-rosa">Matrimoni reali</p>
+          <h1 class="font-serif text-4xl sm:text-[52px] font-semibold leading-[1.15] text-brand-marrone">
+            Storie d'Amore & Allestimenti
+          </h1>
+          <p class="text-base text-brand-muted">
+            Esplorate i matrimoni che abbiamo progettato e cliccate su una storia per scoprire i dettagli dell'evento.
+          </p>
+
+          <!-- Filtri Categoria Interattivi -->
+          <div class="pt-4 flex flex-wrap justify-center gap-2">
+            <button onclick="filterPortfolio('Tutti', this)" class="pf-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-brand-marrone text-white transition">Tutti</button>
+            <button onclick="filterPortfolio('Villa Storica', this)" class="pf-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-white border border-brand-beige text-brand-marrone hover:border-brand-rosa transition">Villa Storica</button>
+            <button onclick="filterPortfolio('Lago', this)" class="pf-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-white border border-brand-beige text-brand-marrone hover:border-brand-rosa transition">Lago</button>
+            <button onclick="filterPortfolio('Campagna & Borghi', this)" class="pf-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-white border border-brand-beige text-brand-marrone hover:border-brand-rosa transition">Campagna & Borghi</button>
+          </div>
+        </section>
+
+        <section class="pb-24">
+          <div id="portfolio-grid" class="max-w-container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Popolato da JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Vista Dettaglio Singolo Matrimonio -->
+      <div id="portfolio-detail-view" class="hidden pb-24 pt-8">
+        <div class="max-w-container mx-auto px-6">
+          <button onclick="closeWeddingDetail()" class="text-xs uppercase tracking-wider font-medium text-brand-rosa hover:text-brand-marrone mb-8 inline-flex items-center gap-2">
+            ← Torna al Portfolio
+          </button>
+          <div id="wedding-detail-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 05: BLOG (/blog + /blog/slug)
+         ========================================================= -->
+    <div id="page-blog" class="page-view hidden">
+      <!-- Vista Elenco Articoli -->
+      <div id="blog-list-view">
+        <section class="pt-10 pb-10 text-center max-w-3xl mx-auto px-6 space-y-4">
+          <p class="font-script text-4xl text-brand-rosa">Journal & Ispirazioni</p>
+          <h1 class="font-serif text-4xl sm:text-[52px] font-semibold leading-[1.15] text-brand-marrone">
+            Il Magazine per gli Sposi
+          </h1>
+          <p class="text-base text-brand-muted">
+            Consigli pratici, idee di stile e piccoli segreti dal backstage per organizzare il vostro matrimonio con serenità.
+          </p>
+
+          <!-- Filtri Categoria -->
+          <div class="pt-4 flex flex-wrap justify-center gap-2">
+            <button onclick="filterBlog('Tutti', this)" class="blog-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-brand-marrone text-white transition">Tutti</button>
+            <button onclick="filterBlog('Organizzazione', this)" class="blog-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-white border border-brand-beige text-brand-marrone hover:border-brand-rosa transition">Organizzazione</button>
+            <button onclick="filterBlog('Design & Stile', this)" class="blog-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-white border border-brand-beige text-brand-marrone hover:border-brand-rosa transition">Design & Stile</button>
+            <button onclick="filterBlog('Galateo', this)" class="blog-filter px-4 py-2 rounded text-xs uppercase tracking-wider font-medium bg-white border border-brand-beige text-brand-marrone hover:border-brand-rosa transition">Galateo</button>
+          </div>
+        </section>
+
+        <!-- Articolo in Evidenza -->
+        <section class="pb-14">
+          <div class="max-w-container mx-auto px-6">
+            <div onclick="openArticle(0)" class="bg-white border border-brand-beige rounded overflow-hidden grid grid-cols-1 lg:grid-cols-12 cursor-pointer group hover:border-brand-rosa transition">
+              <div class="lg:col-span-6 aspect-[16/10] lg:aspect-auto overflow-hidden bg-brand-beige">
+                <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80" onerror="this.src='https://placehold.co/800x600/DFD3C8/453735?text=Articolo+in+Evidenza'" alt="Timeline perfetta matrimonio" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              </div>
+              <div class="lg:col-span-6 p-8 lg:p-12 flex flex-col justify-center space-y-4">
+                <div class="flex items-center gap-3 text-xs uppercase tracking-wider text-brand-rosa font-medium">
+                  <span>In Evidenza</span>
+                  <span>·</span>
+                  <span>Organizzazione</span>
+                  <span>·</span>
+                  <span>5 min di lettura</span>
+                </div>
+                <h2 class="font-serif text-3xl sm:text-[36px] font-semibold text-brand-marrone leading-tight group-hover:text-brand-rosa transition">
+                  Come costruire la timeline perfetta del giorno del matrimonio senza corse
+                </h2>
+                <p class="text-sm text-brand-muted leading-relaxed">
+                  Dalla preparazione della sposa all'ora d'oro per gli scatti di coppia fino al taglio della torta: gli orari consigliati per vivere ogni momento con naturalezza.
+                </p>
+                <div class="pt-2">
+                  <span class="text-xs uppercase tracking-[0.12em] font-medium text-brand-marrone border-b border-brand-rosa pb-1">
+                    Leggi articolo →
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Griglia Articoli -->
+        <section class="pb-24">
+          <div id="blog-grid" class="max-w-container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Popolato da JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Vista Singolo Articolo (/blog/slug) -->
+      <div id="blog-article-view" class="hidden pb-24 pt-8">
+        <div class="max-w-3xl mx-auto px-6">
+          <button onclick="closeArticle()" class="text-xs uppercase tracking-wider font-medium text-brand-rosa hover:text-brand-marrone mb-8 inline-flex items-center gap-2">
+            ← Torna agli articoli del Blog
+          </button>
+          <article id="article-detail-content"></article>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 06: CONTATTI (/contatti)
+         ========================================================= -->
+    <div id="page-contatti" class="page-view hidden">
+      <section class="pt-10 pb-24">
+        <div class="max-w-container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <!-- Info Dirette (5 col) -->
+          <div class="lg:col-span-5 space-y-6">
+            <p class="font-script text-4xl text-brand-rosa">Scriveteci</p>
+            <h1 class="font-serif text-4xl sm:text-[48px] font-semibold leading-[1.15] text-brand-marrone">
+              Siamo qui per rispondere alle vostre domande
+            </h1>
+            <p class="text-base text-brand-muted leading-relaxed">
+              Che abbiate già una data precisa o siate ancora nella fase dei primi sogni, raccontateci cosa state immaginando.
+            </p>
+
+            <div class="bg-white border border-brand-beige rounded p-6 space-y-4 text-sm">
+              <div>
+                <span class="block text-xs uppercase tracking-wider text-brand-rosa font-medium">Atelier & Ricevimento</span>
+                <p class="text-brand-marrone mt-1">Milano & Lombardia · Su appuntamento</p>
+              </div>
+              <div class="border-t border-brand-beige/60 pt-3">
+                <span class="block text-xs uppercase tracking-wider text-brand-rosa font-medium">Email Diretta</span>
+                <p class="text-brand-marrone mt-1">info@creaweeding.it</p>
+              </div>
+              <div class="border-t border-brand-beige/60 pt-3">
+                <span class="block text-xs uppercase tracking-wider text-brand-rosa font-medium">Telefono & WhatsApp</span>
+                <p class="text-brand-marrone mt-1">+39 340 000 0000</p>
+              </div>
+              <div class="border-t border-brand-beige/60 pt-3">
+                <span class="block text-xs uppercase tracking-wider text-brand-rosa font-medium">Instagram</span>
+                <p class="text-brand-marrone mt-1">@creawedding__</p>
+              </div>
+            </div>
+
+            <!-- Box invito prenotazione diretta -->
+            <div class="bg-brand-cipria/60 border border-brand-rosa/40 rounded p-6 space-y-3">
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone">Preferite fissare subito una call?</h3>
+              <p class="text-xs text-brand-marrone/85 leading-relaxed">
+                Scegliete direttamente giorno e fascia oraria dal nostro calendario online per una consulenza conoscitiva gratuita.
+              </p>
+              <button onclick="navigate('prenota')" class="btn-primary w-full">Vai al calendario prenotazioni</button>
+            </div>
+          </div>
+
+          <!-- Modulo Messaggio Rapido (7 col) -->
+          <div class="lg:col-span-7">
+            <form onsubmit="submitContact(event)" class="bg-white border border-brand-beige rounded p-8 sm:p-10 space-y-5 shadow-sm">
+              <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-brand-marrone">Inviateci un messaggio</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" placeholder="I vostri nomi *" class="cw-input" required />
+                <input type="email" placeholder="La vostra email *" class="cw-input" required />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="tel" placeholder="Telefono" class="cw-input" />
+                <input type="text" placeholder="Oggetto (es. Info Full Planning 2027)" class="cw-input" />
+              </div>
+              <textarea rows="5" placeholder="Scrivete qui il vostro messaggio *" class="cw-input" required></textarea>
+
+              <div id="contact-feedback" class="hidden bg-brand-cipria/60 border border-brand-rosa rounded p-4 text-sm text-brand-marrone">
+                <strong>Messaggio ricevuto!</strong> Vi risponderemo via email entro 24 ore lavorative.
+              </div>
+
+              <button type="submit" class="btn-primary w-full">Invia messaggio</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 07: PRENOTA APPUNTAMENTO (/prenota)
+         ========================================================= -->
+    <div id="page-prenota" class="page-view hidden">
+      <section class="pt-10 pb-24">
+        <div class="max-w-container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-5 space-y-6">
+            <p class="font-script text-4xl text-brand-rosa">Primo incontro conoscitivo</p>
+            <h1 class="font-serif text-4xl sm:text-[48px] font-semibold leading-[1.15] text-brand-marrone">
+              Prenotate la vostra consulenza gratuita
+            </h1>
+            <p class="text-base text-brand-muted leading-[1.7]">
+              Un incontro dedicato di circa 30 minuti per conoscerci, ascoltare le vostre idee e capire quale percorso si adatta meglio al vostro matrimonio.
+            </p>
+
+            <div class="bg-white border border-brand-beige rounded p-6 space-y-4">
+              <h3 class="font-serif text-xl font-semibold text-brand-marrone">Come funziona:</h3>
+              <div class="space-y-3 text-sm text-brand-muted">
+                <div class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-cipria text-brand-marrone text-xs font-medium flex items-center justify-center shrink-0">1</span>
+                  <p>Scegliete se incontrarci in videochiamata o di persona in studio.</p>
+                </div>
+                <div class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-cipria text-brand-marrone text-xs font-medium flex items-center justify-center shrink-0">2</span>
+                  <p>Selezionate giorno e fascia oraria per voi più comodi.</p>
+                </div>
+                <div class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-cipria text-brand-marrone text-xs font-medium flex items-center justify-center shrink-0">3</span>
+                  <p>Riceverete conferma e link della call direttamente via email.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form onsubmit="submitBooking(event)" class="bg-white border border-brand-beige rounded p-6 sm:p-10 shadow-sm space-y-6">
+              <div>
+                <label class="block text-xs uppercase tracking-[0.12em] font-medium text-brand-marrone mb-3">
+                  1. Modalità dell'incontro
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" onclick="selectMode(this)" class="mode-btn border-2 border-brand-rosa bg-brand-cipria/35 text-brand-marrone rounded p-3.5 text-left transition">
+                    <span class="block text-sm font-medium">Videochiamata 30 min</span>
+                    <span class="block text-xs text-brand-muted mt-0.5">Google Meet · Ovunque voi siate</span>
+                  </button>
+                  <button type="button" onclick="selectMode(this)" class="mode-btn border border-brand-beige bg-white text-brand-marrone rounded p-3.5 text-left hover:border-brand-rosa transition">
+                    <span class="block text-sm font-medium">Incontro in Studio</span>
+                    <span class="block text-xs text-brand-muted mt-0.5">Consulenza di persona</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs uppercase tracking-[0.12em] font-medium text-brand-marrone mb-3">
+                  2. Giorno e fascia oraria
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input type="date" value="2026-12-12" class="cw-input" required />
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="selectSlot(this)" class="slot-btn flex-1 py-3 text-xs font-medium rounded border border-brand-beige hover:border-brand-rosa transition">10:00</button>
+                    <button type="button" onclick="selectSlot(this)" class="slot-btn flex-1 py-3 text-xs font-medium rounded border-2 border-brand-rosa bg-brand-cipria/40 text-brand-marrone transition">14:30</button>
+                    <button type="button" onclick="selectSlot(this)" class="slot-btn flex-1 py-3 text-xs font-medium rounded border border-brand-beige hover:border-brand-rosa transition">17:30</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <label class="block text-xs uppercase tracking-[0.12em] font-medium text-brand-marrone">
+                  3. I vostri dati
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input type="text" placeholder="Nome e Cognome della coppia *" class="cw-input" required />
+                  <input type="email" placeholder="Indirizzo Email *" class="cw-input" required />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input type="tel" placeholder="Numero di Telefono *" class="cw-input" required />
+                  <input type="text" placeholder="Periodo previsto nozze (es. Settembre 2027)" class="cw-input" />
+                </div>
+                <textarea rows="3" placeholder="Raccontateci brevemente la vostra idea di matrimonio..." class="cw-input"></textarea>
+              </div>
+
+              <div id="booking-feedback" class="hidden bg-brand-cipria/60 border border-brand-rosa rounded p-4 text-sm text-brand-marrone">
+                <strong>Prenotazione registrata!</strong> Vi abbiamo inviato un riepilogo e confermeremo lo slot entro poche ore.
+              </div>
+
+              <button type="submit" class="btn-primary w-full">Conferma prenotazione</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         PAGINA 08: PANNELLO ADMIN (/admin)
+         ========================================================= -->
+    <div id="page-admin" class="page-view hidden">
+      <div class="min-h-[calc(100vh-44px)] flex flex-col lg:flex-row bg-brand-avorio">
+        <!-- Sidebar Admin -->
+        <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-brand-beige p-6 flex flex-col justify-between">
+          <div>
+            <div class="mb-8">
+              <span class="font-serif text-2xl font-semibold tracking-[0.06em] text-brand-marrone block">CREAWEEDING</span>
+              <span class="text-[11px] uppercase tracking-widest text-brand-rosa font-medium">Area Riservata (2 Admin)</span>
+            </div>
+
+            <nav class="space-y-1.5 text-sm">
+              <button onclick="switchAdminTab('appuntamenti', this)" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded bg-brand-cipria/60 text-brand-marrone font-medium text-left">
+                <span>Richieste Appuntamenti</span>
+                <span class="bg-brand-rosa text-white text-[11px] px-2 py-0.5 rounded-full">3</span>
+              </button>
+              <button onclick="switchAdminTab('blog', this)" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded text-brand-muted hover:bg-brand-avorio transition text-left">
+                <span>Gestione Blog</span>
+                <span class="text-xs">4</span>
+              </button>
+              <button onclick="switchAdminTab('portfolio', this)" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded text-brand-muted hover:bg-brand-avorio transition text-left">
+                <span>Gestione Portfolio</span>
+                <span class="text-xs">4</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="pt-8 mt-8 border-t border-brand-beige/70 flex items-center justify-between">
+            <div class="text-xs">
+              <p class="font-medium text-brand-marrone">Admin Creaweeding</p>
+              <p class="text-brand-muted">Sessione attiva</p>
+            </div>
+            <button onclick="navigate('home')" class="text-xs text-brand-rosa hover:underline">Torna al sito →</button>
+          </div>
+        </aside>
+
+        <!-- Area Lavoro Admin -->
+        <div class="flex-1 p-6 lg:p-10 max-w-6xl">
+          <!-- TAB 1: APPUNTAMENTI -->
+          <div id="admin-tab-appuntamenti" class="admin-panel space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-serif text-3xl font-semibold text-brand-marrone">Richieste Appuntamenti</h1>
+                <p class="text-sm text-brand-muted">Gestisci lo stato delle consulenze ricevute dal sito</p>
+              </div>
+              <button onclick="navigate('prenota')" class="btn-secondary !px-5 !py-2.5">+ Nuova prenotazione</button>
+            </div>
+
+            <div class="bg-white border border-brand-beige rounded overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-brand-beige bg-brand-avorio/60 text-xs uppercase tracking-wider text-brand-muted">
+                    <th class="py-3.5 px-6 font-medium">Coppia</th>
+                    <th class="py-3.5 px-6 font-medium">Periodo Nozze</th>
+                    <th class="py-3.5 px-6 font-medium">Modalità & Slot</th>
+                    <th class="py-3.5 px-6 font-medium">Stato</th>
+                    <th class="py-3.5 px-6 font-medium text-right">Azione</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-beige/60">
+                  <tr>
+                    <td class="py-4 px-6">
+                      <p class="font-medium text-brand-marrone">Sofia Ferretti & Matteo Conti</p>
+                      <p class="text-xs text-brand-muted">sofia.ferretti@email.it · Full Planning</p>
+                    </td>
+                    <td class="py-4 px-6">Giugno 2027</td>
+                    <td class="py-4 px-6">
+                      <span class="block">Videochiamata</span>
+                      <span class="text-xs text-brand-muted">Sab 12 Dic · 14:30</span>
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="status-badge inline-block bg-brand-cipria text-brand-marrone text-xs font-medium px-2.5 py-1 rounded">In attesa</span>
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <button onclick="toggleBookingStatus(this)" class="text-xs font-medium text-brand-rosa hover:underline">Conferma</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-4 px-6">
+                      <p class="font-medium text-brand-marrone">Alessia Riva & Lorenzo Bellini</p>
+                      <p class="text-xs text-brand-muted">alessia.riva@email.it · Partial & Design</p>
+                    </td>
+                    <td class="py-4 px-6">Settembre 2026</td>
+                    <td class="py-4 px-6">
+                      <span class="block">In Studio</span>
+                      <span class="text-xs text-brand-muted">Lun 14 Dic · 17:30</span>
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="status-badge inline-block bg-[#E3EDE5] text-[#2F5233] text-xs font-medium px-2.5 py-1 rounded">Confermata</span>
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <button onclick="toggleBookingStatus(this)" class="text-xs font-medium text-brand-muted hover:underline">Metti in attesa</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-4 px-6">
+                      <p class="font-medium text-brand-marrone">Martina Gallo & Andrea Neri</p>
+                      <p class="text-xs text-brand-muted">m.gallo@email.it · Wedding Coordination</p>
+                    </td>
+                    <td class="py-4 px-6">Maggio 2027</td>
+                    <td class="py-4 px-6">
+                      <span class="block">Videochiamata</span>
+                      <span class="text-xs text-brand-muted">Mer 16 Dic · 10:00</span>
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="status-badge inline-block bg-brand-cipria text-brand-marrone text-xs font-medium px-2.5 py-1 rounded">In attesa</span>
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <button onclick="toggleBookingStatus(this)" class="text-xs font-medium text-brand-rosa hover:underline">Conferma</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: GESTIONE BLOG -->
+          <div id="admin-tab-blog" class="admin-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-serif text-3xl font-semibold text-brand-marrone">Gestione Blog</h1>
+                <p class="text-sm text-brand-muted">Pubblica o modifica gli articoli visibili nella sezione /blog</p>
+              </div>
+              <button onclick="navigate('blog')" class="btn-primary !px-5 !py-2.5">Anteprima Blog pubblico</button>
+            </div>
+
+            <div class="bg-white border border-brand-beige rounded divide-y divide-brand-beige/60">
+              <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-brand-rosa font-medium">Organizzazione · Pubblicato</span>
+                  <h3 class="font-serif text-xl font-semibold text-brand-marrone">Come costruire la timeline perfetta del giorno del matrimonio</h3>
+                </div>
+                <button onclick="openArticle(0)" class="btn-secondary !px-4 !py-2">Visualizza</button>
+              </div>
+              <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-brand-rosa font-medium">Design & Stile · Pubblicato</span>
+                  <h3 class="font-serif text-xl font-semibold text-brand-marrone">Palette colori matrimonio 2027: toni cipria, avorio e terracotta</h3>
+                </div>
+                <button onclick="openArticle(1)" class="btn-secondary !px-4 !py-2">Visualizza</button>
+              </div>
+              <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-brand-rosa font-medium">Galateo · Pubblicato</span>
+                  <h3 class="font-serif text-xl font-semibold text-brand-marrone">Quando e come inviare Save the Date e partecipazioni</h3>
+                </div>
+                <button onclick="openArticle(2)" class="btn-secondary !px-4 !py-2">Visualizza</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: GESTIONE PORTFOLIO -->
+          <div id="admin-tab-portfolio" class="admin-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-serif text-3xl font-semibold text-brand-marrone">Gestione Portfolio</h1>
+                <p class="text-sm text-brand-muted">Schede matrimoni reali pubblicate nella galleria /portfolio</p>
+              </div>
+              <button onclick="navigate('portfolio')" class="btn-primary !px-5 !py-2.5">Vedi galleria pubblica</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-white border border-brand-beige rounded p-5 flex items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-brand-rosa uppercase tracking-wider">Lago · Villa Storica</span>
+                  <h3 class="font-serif text-2xl font-semibold text-brand-marrone">Giulia & Marco</h3>
+                  <p class="text-xs text-brand-muted">Lago di Como · Estate</p>
+                </div>
+                <button onclick="openWeddingDetail(0)" class="btn-secondary !px-4 !py-2">Apri scheda</button>
+              </div>
+              <div class="bg-white border border-brand-beige rounded p-5 flex items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-brand-rosa uppercase tracking-wider">Campagna & Borghi</span>
+                  <h3 class="font-serif text-2xl font-semibold text-brand-marrone">Elena & Luca</h3>
+                  <p class="text-xs text-brand-muted">Franciacorta · Settembre</p>
+                </div>
+                <button onclick="openWeddingDetail(1)" class="btn-secondary !px-4 !py-2">Apri scheda</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =========================================================
+       3. FOOTER INTERATTIVO DEL SITO
+       ========================================================= -->
+  <footer id="site-footer" class="bg-brand-marrone text-brand-avorio py-16">
+    <div class="max-w-container mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+      <div class="md:col-span-5 space-y-3">
+        <p class="font-serif text-2xl tracking-[0.06em] font-semibold">CREAWEEDING</p>
+        <p class="text-xs text-brand-avorio/75 leading-relaxed max-w-sm">
+          Wedding Planning & Event Design sartoriale. Progettiamo matrimoni autentici ed emozionanti curati in ogni minimo dettaglio.
+        </p>
+        <p class="text-xs text-brand-cipria pt-1">@creawedding__ · info@creaweeding.it</p>
+      </div>
+
+      <div class="md:col-span-4 space-y-2.5 text-xs">
+        <p class="uppercase tracking-[0.14em] text-brand-cipria font-medium mb-3">Esplora il sito</p>
+        <div class="grid grid-cols-2 gap-2 text-brand-avorio/80">
+          <a href="#" onclick="navigate('home'); return false;" class="hover:text-white">Home</a>
+          <a href="#" onclick="navigate('portfolio'); return false;" class="hover:text-white">Portfolio</a>
+          <a href="#" onclick="navigate('chi-siamo'); return false;" class="hover:text-white">Chi siamo</a>
+          <a href="#" onclick="navigate('blog'); return false;" class="hover:text-white">Blog</a>
+          <a href="#" onclick="navigate('servizi'); return false;" class="hover:text-white">Servizi</a>
+          <a href="#" onclick="navigate('contatti'); return false;" class="hover:text-white">Contatti</a>
+        </div>
+      </div>
+
+      <div class="md:col-span-3 space-y-3">
+        <p class="uppercase tracking-[0.14em] text-brand-cipria font-medium text-xs">Iniziamo insieme</p>
+        <p class="text-xs text-brand-avorio/75 leading-relaxed">Prenota una consulenza conoscitiva gratuita di 30 minuti.</p>
+        <button onclick="navigate('prenota')" class="btn-primary !w-full !py-3">Prenota Appuntamento</button>
+      </div>
+    </div>
+
+    <div class="max-w-container mx-auto px-6 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-brand-avorio/60">
+      <p>© 2026 Creaweeding · Tutti i diritti riservati.</p>
+      <a href="#" onclick="navigate('admin'); return false;" class="text-brand-cipria hover:underline">Area Riservata Admin (/admin)</a>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       DATI & LOGICA INTERATTIVA MULTI-PAGINA
+       ========================================================= -->
+  <script>
+    // Dataset Portfolio Matrimoni
+    const weddingsData = [
+      {
+        title: "Giulia & Marco",
+        location: "Lago di Como · Villa Storica",
+        category: "Lago",
+        season: "Giugno · 95 Ospiti",
+        cover: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80",
+        summary: "Una cerimonia vista lago al tramonto seguita da una cena a lume di candela sotto il loggiato storico, nei toni dell'avorio, verde salvia e rosa antico.",
+        story: "Giulia e Marco desideravano un matrimonio intimo e raffinato che valorizzasse l'architettura neoclassica della villa senza appesantirla. Abbiamo progettato un lungo tavolo imperiale adornato da candelabri in ottone, rose da giardino e tessuti in lino grezzo.",
+        details: ["Full Wedding Planning & Design", "Cerimonia simbolica nei giardini all'italiana", "Stationery calligrafica su carta cotone"]
+      },
+      {
+        title: "Elena & Luca",
+        location: "Franciacorta · Tenuta tra i Vigneti",
+        category: "Campagna & Borghi",
+        season: "Settembre · 120 Ospiti",
+        cover: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80",
+        summary: "Un ricevimento conviviale immerso tra i filari dorati di fine estate, con luci calde sospese e degustazione enogastronomica.",
+        story: "Per Elena e Luca l'atmosfera doveva ricordare una grande cena di famiglia elegante sotto le stelle. Abbiamo curato ogni passaggio: dall'aperitivo tra gli ulivi al taglio della torta accompagnato da musica acustica dal vivo.",
+        details: ["Partial Planning & Design", "Skyline di luci calde sul cortile", "Tableau de mariage botanico"]
+      },
+      {
+        title: "Chiara & Davide",
+        location: "Val d'Orcia · Casale Toscano",
+        category: "Campagna & Borghi",
+        season: "Maggio · 80 Ospiti",
+        cover: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80",
+        summary: "Un weekend intero tra le colline senesi con welcome dinner del venerdì, cerimonia nel borgo e pranzo all'aperto.",
+        story: "Chiara e Davide hanno riunito amici da tutta Europa per tre giorni di festa. Abbiamo coordinato l'ospitalità di tutti gli invitati e creato un allestimento caldo sui toni della terracotta, cipria e legno naturale.",
+        details: ["Destination & Full Planning", "Weekend completo di 3 giorni", "Progetto floreale con ulivo e peonie"]
+      },
+      {
+        title: "Beatrice & Federico",
+        location: "Brianza · Dimora d'Epoca",
+        category: "Villa Storica",
+        season: "Ottobre · 110 Ospiti",
+        cover: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
+        summary: "Atmosfere autunnali avvolgenti, velluti cipria, centrotavola bassi ricchi di texture e illuminazione scenografica nelle sale affrescate.",
+        story: "Un matrimonio d'autunno dall'anima editoriale. Abbiamo giocato sul contrasto tra gli affreschi antichi delle sale e linee contemporanee pulite per la mise en place.",
+        details: ["Full Wedding Planning", "Light design interno e giardini", "Regia completa dell'evento"]
+      }
+    ];
+
+    // Dataset Articoli Blog
+    const blogData = [
+      {
+        title: "Come costruire la timeline perfetta del giorno del matrimonio senza corse",
+        category: "Organizzazione",
+        date: "18 Novembre 2026",
+        readTime: "5 min di lettura",
+        cover: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80",
+        excerpt: "Dalla preparazione della sposa all'ora d'oro per gli scatti di coppia fino al taglio della torta: gli orari consigliati per vivere ogni momento con naturalezza.",
+        paragraphs: [
+          "Uno degli errori più comuni quando si organizza un matrimonio in autonomia è sottostimare i tempi di passaggio tra un momento e l'altro: gli spostamenti degli ospiti, i saluti fuori dalla chiesa o dalla cerimonia e il rientro verso la location richiedono sempre un margine di respiro.",
+          "Il nostro consiglio è partire dall'orario del tramonto (la cosiddetta golden hour) e costruire la scaletta a ritroso. Lasciate almeno 45 minuti tra la fine della cerimonia e l'inizio dell'aperitivo, e non superate mai le due ore per il servizio al tavolo.",
+          "Una timeline ben calibrata permette a fotografo, catering e musicisti di lavorare in perfetta sintonia, regalando a voi la sensazione che tutto scorra senza fretta."
+        ]
+      },
+      {
+        title: "Palette colori matrimonio 2027: toni cipria, avorio e terracotta",
+        category: "Design & Stile",
+        date: "04 Novembre 2026",
+        readTime: "4 min di lettura",
+        cover: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
+        excerpt: "Come abbinare nuance calde e avvolgenti in base alla stagione e alla luce naturale della vostra location.",
+        paragraphs: [
+          "Scegliere la palette non significa semplicemente selezionare due colori preferiti, ma definire un'atmosfera coerente che dialoghi con i materiali della location: la pietra chiara, il legno, il verde del parco o l'azzurro dell'acqua.",
+          "L'abbinamento tra Avorio caldo, Rosa Cipria e accenti di Rosa Antico funziona magnificamente perché riflette la luce naturale al tramonto e valorizza gli incarnati nelle fotografie.",
+          "Il segreto è lavorare sulle texture: alternare lino grezzo, carta cotone sfrangiata, vetro trasparente e ceramiche opache crea profondità anche con pochi colori."
+        ]
+      },
+      {
+        title: "Quando e come inviare Save the Date e partecipazioni",
+        category: "Galateo",
+        date: "21 Ottobre 2026",
+        readTime: "3 min di lettura",
+        cover: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80",
+        excerpt: "Tempistiche ideali, informazioni indispensabili da inserire e piccole accortezze per gli ospiti che arrivano da lontano.",
+        paragraphs: [
+          "Se vi sposate in alta stagione (da maggio a settembre) o avete ospiti che devono prenotare voli e alloggi, il Save the Date andrebbe inviato 8–10 mesi prima delle nozze.",
+          "Le partecipazioni ufficiali seguono invece circa 3–4 mesi prima, complete di indicazioni chiare per confermare la presenza (RSVP) ed eventuali intolleranze alimentari.",
+          "Curare la stationery fin dal primo invio permette agli invitati di percepire subito lo stile e l'atmosfera del vostro giorno."
+        ]
+      },
+      {
+        title: "Scegliere la location: 5 domande fondamentali prima di firmare",
+        category: "Organizzazione",
+        date: "09 Ottobre 2026",
+        readTime: "6 min di lettura",
+        cover: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80",
+        excerpt: "Piano B in caso di pioggia, orari della musica e catering interno o esterno: cosa verificare durante il primo sopralluogo.",
+        paragraphs: [
+          "Innamorarsi di un giardino panoramico è facilissimo, ma prima di confermare una location è essenziale valutare con lucidità il Piano B in caso di maltempo: deve essere bello e accogliente quanto gli spazi esterni.",
+          "Verificate sempre eventuali limiti orari per la musica all'aperto, la capienza reale delle sale interne e se la struttura lavora in esclusiva per un solo evento al giorno.",
+          "Durante i sopralluoghi affianchiamo gli sposi proprio per analizzare questi aspetti tecnici dietro le quinte."
+        ]
+      }
+    ];
+
+    // Navigazione principale tra le 8 pagine
+    function navigate(route) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('page-' + route);
+      if (target) target.classList.remove('hidden');
+
+      // Nascondi navbar/footer pubblici nella vista Admin per realismo
+      const isAdmin = route === 'admin';
+      document.getElementById('site-navbar').classList.toggle('hidden', isAdmin);
+      document.getElementById('site-footer').classList.toggle('hidden', isAdmin);
+
+      // Aggiorna stato attivo barra prototipo in alto
+      document.querySelectorAll('.proto-tab').forEach(tab => {
+        const active = tab.getAttribute('data-route') === route;
+        tab.classList.toggle('bg-brand-rosa', active);
+        tab.classList.toggle('text-white', active);
+        tab.classList.toggle('text-white/75', !active);
+      });
+
+      // Aggiorna stato attivo link nella Navbar del sito
+      document.querySelectorAll('.site-nav-link').forEach(link => {
+        const active = link.getAttribute('data-nav') === route;
+        link.classList.toggle('font-medium', active);
+        link.classList.toggle('border-b', active);
+        link.classList.toggle('border-brand-rosa', active);
+      });
+
+      // Ripristina viste lista se si torna su Portfolio o Blog
+      if (route === 'portfolio') closeWeddingDetail(false);
+      if (route === 'blog') closeArticle(false);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render Galleria Portfolio
+    function renderPortfolio(filter = 'Tutti') {
+      const grid = document.getElementById('portfolio-grid');
+      const items = filter === 'Tutti'
+        ? weddingsData.map((w, idx) => ({ ...w, idx }))
+        : weddingsData.map((w, idx) => ({ ...w, idx })).filter(w => w.category === filter);
+
+      grid.innerHTML = items.map(w => `
+        <article onclick="openWeddingDetail(${w.idx})" class="bg-white border border-brand-beige rounded overflow-hidden group cursor-pointer hover:border-brand-rosa transition flex flex-col">
+          <div class="aspect-[4/5] overflow-hidden bg-brand-beige">
+            <img src="${w.cover}" onerror="this.src='https://placehold.co/600x750/DFD3C8/453735?text=${encodeURIComponent(w.title)}'" alt="${w.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-6 space-y-2 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-[0.14em] text-brand-rosa font-medium">${w.location}</span>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone mt-1">${w.title}</h3>
+              <p class="text-xs text-brand-muted mt-2 leading-relaxed">${w.summary}</p>
+            </div>
+            <div class="pt-4 flex items-center justify-between text-xs text-brand-marrone border-t border-brand-beige/60 mt-4">
+              <span>${w.season}</span>
+              <span class="text-brand-rosa font-medium group-hover:underline">Scopri storia →</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterPortfolio(category, btn) {
+      document.querySelectorAll('.pf-filter').forEach(b => {
+        b.classList.remove('bg-brand-marrone', 'text-white');
+        b.classList.add('bg-white', 'border', 'border-brand-beige', 'text-brand-marrone');
+      });
+      btn.classList.remove('bg-white', 'border', 'border-brand-beige', 'text-brand-marrone');
+      btn.classList.add('bg-brand-marrone', 'text-white');
+      renderPortfolio(category);
+    }
+
+    function openWeddingDetail(index) {
+      const w = weddingsData[index];
+      navigate('portfolio');
+      document.getElementById('portfolio-list-view').classList.add('hidden');
+      document.getElementById('portfolio-detail-view').classList.remove('hidden');
+
+      document.getElementById('wedding-detail-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-6">
+            <img src="${w.cover}" onerror="this.src='https://placehold.co/800x1000/DFD3C8/453735?text=${encodeURIComponent(w.title)}'" alt="${w.title}" class="w-full aspect-[4/5] object-cover rounded" />
+          </div>
+          <div class="lg:col-span-6 space-y-6">
+            <span class="text-xs uppercase tracking-[0.16em] text-brand-rosa font-medium">${w.location} · ${w.season}</span>
+            <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-brand-marrone">${w.title}</h1>
+            <p class="text-base text-brand-marrone leading-relaxed font-medium">${w.summary}</p>
+            <p class="text-sm sm:text-base text-brand-muted leading-[1.8]">${w.story}</p>
+            <div class="bg-white border border-brand-beige rounded p-6 space-y-3">
+              <h3 class="font-serif text-xl font-semibold text-brand-marrone">Dettagli curati da Creaweeding</h3>
+              <ul class="space-y-2 text-sm text-brand-marrone">
+                ${w.details.map(d => `<li class="flex items-center gap-2"><span class="text-brand-rosa">✦</span> ${d}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="pt-2">
+              <button onclick="navigate('prenota')" class="btn-primary">Immagina il vostro matrimonio con noi</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeWeddingDetail(scroll = true) {
+      document.getElementById('portfolio-detail-view').classList.add('hidden');
+      document.getElementById('portfolio-list-view').classList.remove('hidden');
+      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render Griglia Blog
+    function renderBlog(filter = 'Tutti') {
+      const grid = document.getElementById('blog-grid');
+      const items = filter === 'Tutti'
+        ? blogData.slice(1).map((a, idx) => ({ ...a, idx: idx + 1 }))
+        : blogData.map((a, idx) => ({ ...a, idx })).filter(a => a.category === filter);
+
+      grid.innerHTML = items.map(a => `
+        <article onclick="openArticle(${a.idx})" class="bg-white border border-brand-beige rounded overflow-hidden flex flex-col justify-between group cursor-pointer hover:border-brand-rosa transition">
+          <div>
+            <div class="aspect-[16/10] overflow-hidden bg-brand-beige">
+              <img src="${a.cover}" onerror="this.src='https://placehold.co/600x400/EBD9D5/453735?text=Blog+Creaweeding'" alt="${a.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <div class="p-6 space-y-3">
+              <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-brand-rosa font-medium">
+                <span>${a.category}</span>
+                <span>·</span>
+                <span>${a.readTime}</span>
+              </div>
+              <h3 class="font-serif text-2xl font-semibold text-brand-marrone leading-snug group-hover:text-brand-rosa transition">
+                ${a.title}
+              </h3>
+              <p class="text-xs text-brand-muted leading-relaxed">${a.excerpt}</p>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-2 flex items-center justify-between text-xs border-t border-brand-beige/50 mt-2">
+            <span class="text-brand-muted">${a.date}</span>
+            <span class="font-medium text-brand-marrone group-hover:text-brand-rosa">Leggi articolo →</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterBlog(category, btn) {
+      document.querySelectorAll('.blog-filter').forEach(b => {
+        b.classList.remove('bg-brand-marrone', 'text-white');
+        b.classList.add('bg-white', 'border', 'border-brand-beige', 'text-brand-marrone');
+      });
+      btn.classList.remove('bg-white', 'border', 'border-brand-beige', 'text-brand-marrone');
+      btn.classList.add('bg-brand-marrone', 'text-white');
+      renderBlog(category);
+    }
+
+    function openArticle(index) {
+      const a = blogData[index];
+      navigate('blog');
+      document.getElementById('blog-list-view').classList.add('hidden');
+      document.getElementById('blog-article-view').classList.remove('hidden');
+
+      document.getElementById('article-detail-content').innerHTML = `
+        <div class="space-y-6">
+          <div class="flex items-center gap-3 text-xs uppercase tracking-wider text-brand-rosa font-medium">
+            <span>${a.category}</span>
+            <span>·</span>
+            <span>${a.date}</span>
+            <span>·</span>
+            <span>${a.readTime}</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-brand-marrone leading-[1.15]">${a.title}</h1>
+          <img src="${a.cover}" onerror="this.src='https://placehold.co/900x500/DFD3C8/453735?text=Articolo+Creaweeding'" alt="${a.title}" class="w-full aspect-[16/9] object-cover rounded" />
+          <div class="space-y-5 text-base text-brand-marrone/90 leading-[1.8] pt-2">
+            ${a.paragraphs.map(p => `<p>${p}</p>`).join('')}
+          </div>
+          <div class="bg-brand-cipria/60 border border-brand-rosa/40 rounded p-6 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="font-serif text-2xl font-semibold text-brand-marrone">State organizzando il vostro matrimonio?</p>
+              <p class="text-xs text-brand-marrone/80 mt-1">Prenotate una call conoscitiva gratuita per parlarne insieme.</p>
+            </div>
+            <button onclick="navigate('prenota')" class="btn-primary shrink-0">Prenota ora</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeArticle(scroll = true) {
+      document.getElementById('blog-article-view').classList.add('hidden');
+      document.getElementById('blog-list-view').classList.remove('hidden');
+      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Accordion FAQ Servizi
+    function toggleFaq(btn) {
+      const body = btn.nextElementSibling;
+      const icon = btn.querySelector('.faq-icon');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    // Interazioni Prenota & Contatti
+    function selectMode(btn) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.remove('border-2', 'border-brand-rosa', 'bg-brand-cipria/35');
+        b.classList.add('border', 'border-brand-beige', 'bg-white');
+      });
+      btn.classList.remove('border', 'border-brand-beige', 'bg-white');
+      btn.classList.add('border-2', 'border-brand-rosa', 'bg-brand-cipria/35');
+    }
+
+    function selectSlot(btn) {
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        b.classList.remove('border-2', 'border-brand-rosa', 'bg-brand-cipria/40');
+        b.classList.add('border', 'border-brand-beige');
+      });
+      btn.classList.remove('border', 'border-brand-beige');
+      btn.classList.add('border-2', 'border-brand-rosa', 'bg-brand-cipria/40');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      document.getElementById('booking-feedback').classList.remove('hidden');
+    }
+
+    function submitContact(e) {
+      e.preventDefault();
+      document.getElementById('contact-feedback').classList.remove('hidden');
+    }
+
+    // Interazioni Admin
+    function switchAdminTab(tabName, btn) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('admin-tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.admin-nav-btn').forEach(b => {
+        b.classList.remove('bg-brand-cipria/60', 'text-brand-marrone', 'font-medium');
+        b.classList.add('text-brand-muted');
+      });
+      btn.classList.remove('text-brand-muted');
+      btn.classList.add('bg-brand-cipria/60', 'text-brand-marrone', 'font-medium');
+    }
+
+    function toggleBookingStatus(btn) {
+      const row = btn.closest('tr');
+      const badge = row.querySelector('.status-badge');
+      const isPending = badge.textContent.trim() === 'In attesa';
+      if (isPending) {
+        badge.className = 'status-badge inline-block bg-[#E3EDE5] text-[#2F5233] text-xs font-medium px-2.5 py-1 rounded';
+        badge.textContent = 'Confermata';
+        btn.textContent = 'Metti in attesa';
+        btn.className = 'text-xs font-medium text-brand-muted hover:underline';
+      } else {
+        badge.className = 'status-badge inline-block bg-brand-cipria text-brand-marrone text-xs font-medium px-2.5 py-1 rounded';
+        badge.textContent = 'In attesa';
+        btn.textContent = 'Conferma';
+        btn.className = 'text-xs font-medium text-brand-rosa hover:underline';
+      }
+    }
+
+    function toggleGridOverlay() {
+      document.getElementById('grid-overlay').classList.toggle('hidden');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // Inizializzazione contenuti dinamici
+    renderPortfolio();
+    renderBlog();
+  </script>
+</body>
+</html>
